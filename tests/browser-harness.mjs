@@ -56,6 +56,7 @@ export async function runBrowserHarness() {
       </div>
       <div id="hero">
         <svg data-codexhost-mark="otter" width="34" height="34" viewBox="0 0 24 24" aria-label="CodexHost"><circle cx="12" cy="12" r="10"></circle></svg>
+        <img data-codexhost-mark="mobius" width="34" height="34" alt="CodexHost" draggable="false" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">
         <span class="titleGroup"><span>你好，开始新对话</span></span>
       </div>
       <p id="status" data-test-status="running">Running…</p>
@@ -69,7 +70,9 @@ export async function runBrowserHarness() {
   const sidebar = document.querySelector("#sidebar");
   const sidebarMark = document.querySelector(".test_brandMark [data-codexhost-mark]");
   const wordmark = document.querySelector("#sidebar [data-codexhost-wordmark]");
-  const heroMark = document.querySelector("#hero [data-codexhost-mark]");
+  const heroMark = document.querySelector("#hero svg");
+  const heroImage = document.querySelector("#hero img");
+  const nativeSrc = heroImage.src;
   const panelIcon = document.querySelector("#toggle > svg");
   const expandedBrand = document.querySelector("#expanded-brand");
   const newSession = document.querySelector("#new-session");
@@ -137,7 +140,15 @@ export async function runBrowserHarness() {
   try {
     await settle();
     assert(getComputedStyle(sidebarMark).display === "none", "Separate icon beside the wordmark is still visible");
+    const sidebarImage = heroImage.cloneNode();
+    sidebarMark.replaceWith(sidebarImage);
+    assert(getComputedStyle(sidebarImage).display === "none", "Duplicate Mobius icon beside the wordmark is visible");
+    sidebarImage.replaceWith(sidebarMark);
     await verifyRenderedSvgBackground(heroMark, "mark", "Hero mark");
+    const spark = getComputedStyle(heroMark).backgroundImage;
+    assert(getComputedStyle(heroImage).content === spark, "Mobius image was not replaced by the Claude spark");
+    assert(heroImage.offsetWidth === 34 && heroImage.offsetHeight === 34, "Mobius replacement changed the hero size");
+    assert(heroImage.src === nativeSrc, "Native hero image source was modified");
     await verifyRenderedSvgBackground(wordmark, "wordmark", "Wordmark");
     assert(getComputedStyle(wordmark).backgroundPosition.startsWith("left") || getComputedStyle(wordmark).backgroundPosition.startsWith("0%"), "Wordmark is not left aligned");
     await verifyRenderedSvgBackground(panelIcon, "mark", "Expanded desktop toggle");
@@ -358,10 +369,12 @@ export async function runBrowserHarness() {
 
     stylesheet.remove();
     await settle();
+    assert(getComputedStyle(heroImage).content === "normal" && heroImage.src === nativeSrc, "Disabling CSS did not restore the Mobius image");
     assert(getComputedStyle(sidebarMark).display !== "none", "Disabling CSS did not restore the separate mark");
     assert(getComputedStyle(panelIcon).backgroundImage === "none" && getComputedStyle(panelIcon.firstElementChild).visibility === "visible", "Disabling CSS did not restore the native button glyph");
     document.head.append(stylesheet);
     await settle();
+    assert(getComputedStyle(heroImage).content === spark, "Re-enabling CSS did not restore the Claude spark");
 
     status.dataset.testStatus = "passed";
     status.dataset.openStats = JSON.stringify(openStats);

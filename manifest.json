@@ -5,7 +5,7 @@
     "en": "Claude Logo",
     "zh-CN": "Claude 图标"
   },
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": {
     "en": "Replace the CH Web sidebar and new-conversation branding with the Claude spark and wordmark. Pure frontend, no backend, and no changes to CodexHost itself.",
     "zh-CN": "将 CH Web 左上角与新对话区域的品牌替换为 Claude 星芒和字标。纯前端、无后台，不修改 CodexHost 主程序。"
